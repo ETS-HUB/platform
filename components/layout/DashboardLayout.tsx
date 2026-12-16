@@ -65,7 +65,7 @@ export default function DashboardLayout({
   const user = useSelector((state: RootState) => state.auth.user);
   const displayUserImage = user?.avatar;
   const displayUserName = user ? `${user.firstName} ${user.lastName}` : "";
-  console.log(user)
+  console.log(user);
   const displayUserRole = userRole ?? user?.role;
   const displayUserEmail = userEmail ?? user?.email;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -147,7 +147,7 @@ export default function DashboardLayout({
     {
       icon: DashboardSquare02Icon,
       label: "Dashboard",
-      path: "/core/admin/dashboard",
+      path: "/academy/core/admin/dashboard",
     },
   ];
 
@@ -474,7 +474,7 @@ export default function DashboardLayout({
                             //   router.push("notifications");
                             // }
                             if (key === "Deleted users") {
-                              router.push("/core/admin/users/deleted");
+                              router.push("/academy/core/admin/users/deleted");
                             }
                             if (key === "User activity tracking") {
                               router.push("activity");
@@ -506,10 +506,10 @@ export default function DashboardLayout({
                           //   router.push("notifications");
                           // }
                           if (key === "Deleted users") {
-                            router.push("/core/admin/users/deleted");
+                            router.push("/academy/core/admin/users/deleted");
                           }
                           if (key === "User activity tracking") {
-                            router.push("/core/admin/users/activity");
+                            router.push("/academy/core/admin/users/activity");
                           }
                           if (key === "logout") {
                             handleLogout();

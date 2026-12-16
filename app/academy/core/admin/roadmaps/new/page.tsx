@@ -56,7 +56,7 @@ export default function NewRoadmapPage() {
     try {
       await syncRoadmap(syncSlug.trim()).unwrap();
       toast.success(`Synced "${syncSlug}" — saved as draft`);
-      router.push("/core/admin/roadmaps");
+      router.push("/academy/core/admin/roadmaps");
     } catch (err) {
       toast.error(getApiError(err, "Sync failed"));
     }
@@ -75,7 +75,7 @@ export default function NewRoadmapPage() {
         isPublished: false,
       }).unwrap();
       toast.success("Roadmap created! Opening editor...");
-      router.push(`/core/admin/roadmaps/${result.slug}/edit`);
+      router.push(`/academy/core/admin/roadmaps/${result.slug}/edit`);
     } catch (err) {
       toast.error(getApiError(err, "Failed to create roadmap"));
     }
@@ -85,7 +85,7 @@ export default function NewRoadmapPage() {
     <div className="min-h-screen w-full max-w-xl">
       <button
         type="button"
-        onClick={() => router.push("/core/admin/roadmaps")}
+        onClick={() => router.push("/academy/core/admin/roadmaps")}
         className="flex items-center gap-1.5 text-[13px] font-medium mb-6"
         style={{ color: "#8A8A8A" }}
       >

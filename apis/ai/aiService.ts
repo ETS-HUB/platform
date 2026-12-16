@@ -8,6 +8,7 @@ import type {
   MyLearningItem,
   CommunityResponse,
   CommunityItem,
+  AiNodeContentResponse,
   UpdateProgressRequest,
   UpdateProgressResponse,
   FetchLessonRequest,
@@ -81,6 +82,18 @@ export const aiService = api.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "AiLearning", id }],
     }),
 
+    // GET /api/ai/content/:contentId/node/:nodeId — AI roadmap node description
+    getAiNodeContent: builder.query<
+      AiNodeContentResponse,
+      { contentId: string; nodeId: string }
+    >({
+      query: ({ contentId, nodeId }) =>
+        `/api/ai/content/${contentId}/node/${nodeId}`,
+      providesTags: (_r, _e, { contentId, nodeId }) => [
+        { type: "AiLearning", id: `node-${contentId}-${nodeId}` },
+      ],
+    }),
+
     fetchLesson: builder.mutation<FetchLessonResponse, FetchLessonRequest>({
       query: ({ contentId, moduleId, lessonId }) => ({
         url: `/api/ai/content/${contentId}/lesson`,
@@ -112,6 +125,8 @@ export const {
   useGetMyLearningQuery,
   useGetCommunityQuery,
   useGetContentQuery,
+  useGetAiNodeContentQuery,
+  useLazyGetAiNodeContentQuery,
   useFetchLessonMutation,
   useUpdateProgressMutation,
 } = aiService;

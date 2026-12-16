@@ -25,6 +25,7 @@ export const api = createApi({
     "AiLearning",
     "AiCommunity",
     "Projects",
+    "LiveQuestions",
   ] as const,
   endpoints: () => ({}),
   refetchOnMountOrArgChange: 1,

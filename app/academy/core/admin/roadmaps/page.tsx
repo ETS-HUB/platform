@@ -127,7 +127,9 @@ export default function AdminRoadmapsPage() {
           </a>
           <button
             type="button"
-            onClick={() => router.push(`/core/admin/roadmaps/${r.slug}/edit`)}
+            onClick={() =>
+              router.push(`/academy/core/admin/roadmaps/${r.slug}/edit`)
+            }
             className="p-1.5 rounded-full hover:bg-gray-100"
             title="Edit"
           >
@@ -169,7 +171,7 @@ export default function AdminRoadmapsPage() {
         <div className="flex gap-2">
           <button
             type="button"
-            onClick={() => router.push("/core/admin/roadmaps/import")}
+            onClick={() => router.push("/academy/core/admin/roadmaps/import")}
             className="flex items-center gap-1.5 text-[13px] font-semibold px-4 py-2 rounded-lg"
             style={{ background: "#F5EEFE", color: "#3A0CA3" }}
           >
@@ -178,7 +180,7 @@ export default function AdminRoadmapsPage() {
           </button>
           <button
             type="button"
-            onClick={() => router.push("/core/admin/roadmaps/new")}
+            onClick={() => router.push("/academy/core/admin/roadmaps/new")}
             className="flex items-center gap-1.5 text-[13px] font-semibold px-4 py-2 rounded-lg text-white"
             style={{ background: "#3A0CA3" }}
           >

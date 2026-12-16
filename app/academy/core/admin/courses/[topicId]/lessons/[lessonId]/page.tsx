@@ -190,7 +190,9 @@ export default function EditLessonPage() {
     <div className="min-h-screen w-full">
       <button
         type="button"
-        onClick={() => router.push(`/core/admin/courses/${topicId}/lessons`)}
+        onClick={() =>
+          router.push(`/academy/core/admin/courses/${topicId}/lessons`)
+        }
         className="flex items-center text-[#8A8A8A] gap-1.5 text-sm cursor-pointer font-medium mb-5"
       >
         <ArrowLeft size={14} />

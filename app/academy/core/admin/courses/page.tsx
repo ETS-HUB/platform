@@ -2,7 +2,8 @@
 import toast from "react-hot-toast";
 
 import { useState } from "react";
-import { Button, Modal, message } from "antd";import { useAdminModal } from "@/hooks/useAdminModal";
+import { Button, Modal, message } from "antd";
+import { useAdminModal } from "@/hooks/useAdminModal";
 
 import { Plus } from "lucide-react";
 import { CoursesTable } from "./components/CoursesTable";
@@ -142,7 +143,7 @@ export default function AdminCoursesPage() {
             setCourseModalOpen(true);
           }}
           onEditCourseLessons={(c) =>
-            router.push(`/core/admin/courses/${c.id}/lessons`)
+            router.push(`/academy/core/admin/courses/${c.id}/lessons`)
           }
           onAddCourse={openAddCourse}
           onDelete={handleDelete}

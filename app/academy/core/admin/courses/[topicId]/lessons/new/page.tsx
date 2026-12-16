@@ -96,7 +96,7 @@ export default function NewLessonPage() {
       };
       await createLesson(payload).unwrap();
       toast.success("Lesson created");
-      router.push(`/core/admin/courses/${topicId}/lessons`);
+      router.push(`/academy/core/admin/courses/${topicId}/lessons`);
     } catch {
       toast.error("Failed to create lesson");
     } finally {
@@ -108,16 +108,16 @@ export default function NewLessonPage() {
     <div className="min-h-screen w-full">
       <button
         type="button"
-        onClick={() => router.push(`/core/admin/courses/${topicId}/lessons`)}
+        onClick={() =>
+          router.push(`/academy/core/admin/courses/${topicId}/lessons`)
+        }
         className="flex cursor-pointer text-[#8A8A8A] items-center gap-1.5 text-sm font-medium mb-5"
       >
         <ArrowLeft size={14} />
         Back to lessons
       </button>
 
-      <h1 className="text-2xl text-[#0e1430] font-semibold mb-6">
-        New lesson
-      </h1>
+      <h1 className="text-2xl text-[#0e1430] font-semibold mb-6">New lesson</h1>
 
       <div
         className="rounded-2xl p-6 mb-6"

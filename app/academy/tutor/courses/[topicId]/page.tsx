@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Tabs, Skeleton } from "antd";
-import { ArrowLeft, Users } from "lucide-react";
+import { ArrowLeft, Users, Zap } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { CourseStatsBar } from "../components/CourseStatsBar";
@@ -21,7 +21,8 @@ import type {
   CreateAssignmentPayload,
 } from "@/apis/admin/assignments/types";
 import { getApiError } from "@/lib/apiError";
-import { AssignmentFormModal } from "@/app/academy/core/admin/assignments/components/AssignmentFormModal";
+import { TutorLiveQuestions } from "@/components/live-questions/TutorLiveQuestions";
+import { AssignmentFormModal } from "@/app/academy/academy/core/admin/assignments/components/AssignmentFormModal";
 
 export default function TutorCourseDetailPage() {
   const router = useRouter();
@@ -211,6 +212,16 @@ export default function TutorCourseDetailPage() {
                 ))}
               </div>
             ),
+          },
+          {
+            key: "live",
+            label: (
+              <span className="flex items-center gap-1.5">
+                <Zap size={14} style={{ color: "#854D0E" }} />
+                Live Questions
+              </span>
+            ),
+            children: <TutorLiveQuestions topicId={topicId} />,
           },
         ]}
       />

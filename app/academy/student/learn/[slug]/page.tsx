@@ -24,6 +24,7 @@ import {
 } from "@/apis/lessons/lessonsService";
 import { CourseDetailSkeleton } from "../components/CourseDetailSkeleton";
 import CertificateSvg from "../components/CertificateSvg";
+import { StudentLiveQuestions } from "@/components/live-questions/StudentLiveQuestions";
 import toast from "react-hot-toast";
 
 const DUMMY_RATING = { score: 4.7, count: "8.2k" };
@@ -150,6 +151,8 @@ export default function CourseDetailsPage() {
 
   return (
     <div className="min-h-screen w-full">
+      {/* Live questions — popup when tutor launches one */}
+      {enrollment.enrolled && <StudentLiveQuestions topicId={course.id} />}
       <div>
         <div className="flex items-center gap-3 mb-6 text-[15px] text-[#8A8A8A]">
           <button

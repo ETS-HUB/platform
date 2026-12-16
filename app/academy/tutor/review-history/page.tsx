@@ -9,8 +9,8 @@ import {
   useGetMyReviewHistoryQuery,
   useReviewSubmissionMutation,
 } from "@/apis/tutor/tutorService";
-import { SubmissionStatusTag } from "@/app/academy/core/admin/assignments/components/SubmissionStatusTag";
-import { ReviewModal } from "@/app/academy/core/admin/assignments/components/ReviewModal";
+import { SubmissionStatusTag } from "@/app/academy/academy/core/admin/assignments/components/SubmissionStatusTag";
+import { ReviewModal } from "@/app/academy/academy/core/admin/assignments/components/ReviewModal";
 import type {
   ReviewHistoryItem,
   ReviewPayload,

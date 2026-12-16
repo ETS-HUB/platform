@@ -3,16 +3,19 @@ import toast from "react-hot-toast";
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Button, Select, Modal, message } from "antd";import { useAdminModal } from "@/hooks/useAdminModal";
+import { Button, Select } from "antd";
+import { useAdminModal } from "@/hooks/useAdminModal";
 
 import { Plus, ArrowLeft } from "lucide-react";
 import { LessonsTable } from "./components/LessonsTable";
+import { TutorAssignmentPanel } from "./components/TutorAssignmentPanel";
 import type { AdminLessonListItem } from "@/apis/admin/lessons/types";
 import {
   useGetAdminLessonsQuery,
   useUpdateLessonMutation,
   useDeleteLessonMutation,
 } from "@/apis/admin/lessons/lessonsService";
+import { useGetAdminUsersQuery } from "@/apis/admin/users/usersService";
 import Header from "@/components/ui/Header";
 import { getApiError } from "@/lib/apiError";
 
@@ -24,13 +27,19 @@ export default function LessonsListPage() {
   const [publishFilter, setPublishFilter] = useState<boolean | undefined>(
     undefined,
   );
-console.log(topicId)
+  console.log(topicId);
   const { data: lessons = [], isLoading } = useGetAdminLessonsQuery({
     topicId,
     isPublished: publishFilter,
   });
   const [updateLesson] = useUpdateLessonMutation();
   const [deleteLesson] = useDeleteLessonMutation();
+
+  // Fetch all tutors for the assignment panel
+  const { data: tutorsData } = useGetAdminUsersQuery({
+    role: "TUTOR",
+    limit: 200,
+  });
 
   const courseName = lessons[0]?.topic.name ?? "Course";
 
@@ -70,7 +79,7 @@ console.log(topicId)
     <div className="min-h-screen w-full">
       <button
         type="button"
-        onClick={() => router.push("/core/admin/courses")}
+        onClick={() => router.push("/academy/core/admin/courses")}
         className="flex cursor-pointer hover:scale-105 transition-transform items-center gap-1.5 text-sm font-medium mb-5 text-[#8A8A8A]"
       >
         <ArrowLeft size={14} />
@@ -84,7 +93,7 @@ console.log(topicId)
         <Button
           icon={<Plus size={14} />}
           onClick={() =>
-            router.push(`/core/admin/courses/${topicId}/lessons/new`)
+            router.push(`/academy/core/admin/courses/${topicId}/lessons/new`)
           }
           style={{ background: "#3A0CA3", color: "#FFFFFF" }}
         >
@@ -119,7 +128,7 @@ console.log(topicId)
           <Button
             icon={<Plus size={14} />}
             onClick={() =>
-              router.push(`/core/admin/courses/${topicId}/lessons/new`)
+              router.push(`/academy/core/admin/courses/${topicId}/lessons/new`)
             }
             style={{ background: "#3A0CA3", color: "#FFFFFF" }}
           >
@@ -130,12 +139,25 @@ console.log(topicId)
         <LessonsTable
           lessons={lessons}
           onEdit={(l) =>
-            router.push(`/core/admin/courses/${topicId}/lessons/${l.id}`)
+            router.push(
+              `/academy/core/admin/courses/${topicId}/lessons/${l.id}`,
+            )
           }
           onDelete={handleDelete}
           onTogglePublish={handleTogglePublish}
         />
       )}
+
+      {/* Tutor assignment — available once course has at least one lesson */}
+      <div className="mt-8">
+        <TutorAssignmentPanel
+          topicId={topicId}
+          availableTutors={(tutorsData?.users ?? []).map((u) => ({
+            id: u.id,
+            name: `${u.firstName} ${u.lastName}`,
+          }))}
+        />
+      </div>
     </div>
   );
 }

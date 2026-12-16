@@ -37,7 +37,7 @@ export default function ImportRoadmapPage() {
       await importRoadmap(data).unwrap();
       toast.success(`Roadmap "${data.slug}" imported successfully!`);
       setRoadmapJson("");
-      router.push("/core/admin/roadmaps");
+      router.push("/academy/core/admin/roadmaps");
     } catch (err: any) {
       if (err.message?.includes("JSON")) {
         toast.error("Invalid JSON format");
@@ -290,7 +290,7 @@ export default function ImportRoadmapPage() {
     <div className="min-h-screen w-full max-w-4xl">
       <button
         type="button"
-        onClick={() => router.push("/core/admin/roadmaps")}
+        onClick={() => router.push("/academy/core/admin/roadmaps")}
         className="flex items-center gap-1.5 text-[13px] font-medium mb-6"
         style={{ color: "#8A8A8A" }}
       >

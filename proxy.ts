@@ -2,16 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { canAccessRoute, type AppRole } from "@/constants/roles";
 
 const LOGIN_ROUTE = "/login";
-const ADMIN_LOGIN_ROUTE = "/core/admin/login";
+const ADMIN_LOGIN_ROUTE = "/academy/core/admin/login";
 const UNAUTHORIZED_ROUTE = "/unauthorized";
 const DEFAULT_AUTH_REDIRECT = "/";
 const protectedPrefixes = ["/core/admin", "/parent", "/tutor", "/student"];
 
 const roleRedirectMap: Record<AppRole, string> = {
-  TUTOR: "/tutor/dashboard",
-  PARENT: "/parent/dashboard",
-  SUPER_ADMIN: "/core/admin/dashboard",
-  STUDENT: "/student/dashboard",
+  TUTOR: "/academy/tutor/dashboard",
+  PARENT: "/academy/parent/dashboard",
+  SUPER_ADMIN: "/academy/core/admin/dashboard",
+  STUDENT: "/academy/student/dashboard",
 };
 
 type JwtPayload = {
@@ -111,7 +111,8 @@ export function proxy(request: NextRequest) {
     if (
       tokenAuth?.role === "SUPER_ADMIN" &&
       tokenAuth.isExpired &&
-      (pathname === "/core/admin" || pathname.startsWith("/core/admin/"))
+      (pathname === "/core/admin" ||
+        pathname.startsWith("/academy/core/admin/"))
     ) {
       const adminLoginUrl = new URL(ADMIN_LOGIN_ROUTE, request.url);
       adminLoginUrl.searchParams.set("redirect", pathname);

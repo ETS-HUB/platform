@@ -6,8 +6,8 @@ import { useSearchParams } from "next/navigation";
 import { Empty, Select, Skeleton } from "antd";
 import { Eye } from "lucide-react";
 
-import { SubmissionStatusTag } from "@/app/academy/core/admin/assignments/components/SubmissionStatusTag";
-import { ReviewModal } from "@/app/academy/core/admin/assignments/components/ReviewModal";
+import { SubmissionStatusTag } from "@/app/academy/academy/core/admin/assignments/components/SubmissionStatusTag";
+import { ReviewModal } from "@/app/academy/academy/core/admin/assignments/components/ReviewModal";
 import {
   useGetMyReviewQueueQuery,
   useReviewSubmissionMutation,

@@ -1,19 +1,31 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
 import {
   ArrowLeft,
+  ArrowRight,
   Check,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   ChevronLeft,
+  Code2,
+  Copy,
+  Eye,
+  Lightbulb,
   Loader2,
   Lock,
   Menu,
+  Sparkles,
+  Target,
   X,
+  XCircle,
   List,
 } from "lucide-react";
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import toast from "react-hot-toast";
 
 import {
@@ -26,6 +38,75 @@ import type {
   AiLessonBody,
   AiCourseContent,
 } from "@/apis/ai/types";
+
+// ── Markdown components ───────────────────────────────────────────────────
+
+const mdComponents: Components = {
+  h1: ({ children }) => (
+    <h1 className="mb-3 mt-6 text-[20px] font-extrabold text-neutral-900">
+      {children}
+    </h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="mb-2 mt-5 text-[17px] font-bold text-neutral-900">
+      {children}
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mb-2 mt-4 text-[15px] font-bold text-neutral-800">
+      {children}
+    </h3>
+  ),
+  p: ({ children }) => (
+    <p className="mb-3 text-[15px] leading-relaxed text-neutral-700">
+      {children}
+    </p>
+  ),
+  ul: ({ children }) => (
+    <ul className="mb-3 list-disc space-y-1.5 pl-5 text-[15px] text-neutral-700">
+      {children}
+    </ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="mb-3 list-decimal space-y-1.5 pl-5 text-[15px] text-neutral-700">
+      {children}
+    </ol>
+  ),
+  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+  strong: ({ children }) => (
+    <strong className="font-semibold text-neutral-900">{children}</strong>
+  ),
+  code: ({ children }) => (
+    <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-[13px] font-mono text-purple-700">
+      {children}
+    </code>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="my-3 border-l-4 border-purple-300 pl-4 italic text-neutral-600">
+      {children}
+    </blockquote>
+  ),
+  hr: () => <hr className="my-5 border-neutral-200" />,
+};
+
+// ── Syntax highlight (plain styled pre) ──────────────────────────────────
+
+function SyntaxHighlight({
+  code,
+  language,
+}: {
+  code: string;
+  language?: string;
+}) {
+  return (
+    <pre
+      className="overflow-x-auto rounded-xl p-4 text-[13px] leading-relaxed"
+      style={{ background: "#1E1B4B", color: "#E9D5FF" }}
+    >
+      <code>{code}</code>
+    </pre>
+  );
+}
 
 function Section({
   title,
@@ -45,98 +126,325 @@ function Section({
 }
 
 function LessonBodyView({ body }: { body: AiLessonBody }) {
+  const [selectedQuiz, setSelectedQuiz] = useState<Record<string, string>>({});
+  const [showSolution, setShowSolution] = useState(false);
+
   return (
     <div className="space-y-8">
+      {/* ── Objectives ── */}
       {body.objectives?.length > 0 && (
         <Section title="Learning objectives">
-          <ul className="space-y-2">
+          <div className="space-y-2.5">
             {body.objectives.map((o, i) => (
-              <li
+              <div
                 key={i}
-                className="flex items-start gap-2.5 text-[15px] leading-relaxed text-neutral-700"
+                className="flex items-start gap-3 rounded-lg bg-amber-50/60 px-4 py-3"
               >
-                <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-neutral-400" />
-                {o}
-              </li>
+                <Target size={16} className="mt-1 shrink-0 text-amber-600" />
+                <p className="text-[15px] leading-relaxed text-neutral-700">
+                  {o}
+                </p>
+              </div>
             ))}
-          </ul>
+          </div>
         </Section>
       )}
 
+      {/* ── Explanation (markdown) ── */}
       {body.explanation && (
-        <p className="whitespace-pre-line text-[15px] leading-7 text-neutral-700">
-          {body.explanation}
-        </p>
+        <div className="space-y-4">
+          <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
+            {body.explanation}
+          </ReactMarkdown>
+        </div>
       )}
 
+      {/* ── Key points ── */}
       {body.keyPoints?.length > 0 && (
         <Section title="Key points">
-          <ul className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-5">
-            {body.keyPoints.map((kp, i) => (
-              <li
-                key={i}
-                className="flex items-start gap-2.5 text-[15px] leading-relaxed text-neutral-700"
-              >
-                <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-neutral-900" />
-                {kp}
-              </li>
-            ))}
-          </ul>
+          <div className="rounded-xl border-l-4 border-yellow-400 bg-neutral-50 p-5">
+            <ul className="space-y-3">
+              {body.keyPoints.map((kp, i) => (
+                <li
+                  key={i}
+                  className="flex items-start gap-3 text-[15px] leading-relaxed text-neutral-700"
+                >
+                  <Sparkles
+                    size={16}
+                    className="mt-1 shrink-0 text-yellow-500"
+                  />
+                  {kp}
+                </li>
+              ))}
+            </ul>
+          </div>
         </Section>
       )}
 
+      {/* ── Code example ── */}
       {body.codeExample && (
         <Section title="Code example">
-          <pre className="overflow-x-auto rounded-lg bg-neutral-900 p-4 text-[13px] leading-relaxed text-neutral-100">
-            <code>{body.codeExample.code}</code>
-          </pre>
+          <div className="overflow-hidden rounded-xl border border-neutral-800">
+            <div
+              className="flex items-center justify-between bg-neutral-800 px-4 py-2.5"
+              style={{ background: "#1E1B4B" }}
+            >
+              <span
+                className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider"
+                style={{ color: "#A78BFA" }}
+              >
+                <Code2 size={12} />
+                {body.codeExample.language || "code"}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  navigator.clipboard?.writeText(body.codeExample!.code)
+                }
+                className="flex items-center gap-1 text-[11px] font-medium transition-colors hover:text-white"
+                style={{ color: "#A78BFA" }}
+              >
+                <Copy size={12} /> Copy
+              </button>
+            </div>
+            <SyntaxHighlight
+              code={body.codeExample.code}
+              language={body.codeExample.language}
+            />
+          </div>
           {body.codeExample.explanation && (
-            <p className="mt-3 text-[14px] leading-relaxed text-neutral-500">
+            <p className="mt-3 text-[14px] leading-relaxed text-neutral-500 italic">
               {body.codeExample.explanation}
             </p>
           )}
         </Section>
       )}
 
+      {/* ── Code exercise ── */}
       {body.codeExercise && (
         <Section title="Practice exercise">
-          <div className="rounded-lg border border-neutral-200 p-5">
-            <p className="mb-3 text-[15px] leading-relaxed text-neutral-700">
+          <div
+            className="rounded-xl border-2 p-5"
+            style={{ borderColor: "#EDE0FB", background: "#FAF7FF" }}
+          >
+            <p className="mb-4 text-[15px] leading-relaxed text-neutral-700">
               {body.codeExercise.instructions}
             </p>
-            <pre className="overflow-x-auto rounded-lg bg-neutral-900 p-4 text-[13px] text-neutral-100">
-              <code>{body.codeExercise.starterCode}</code>
-            </pre>
+
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+              Starter code
+            </p>
+            <SyntaxHighlight
+              code={body.codeExercise.starterCode}
+              language="javascript"
+            />
+
             {body.codeExercise.hints?.length > 0 && (
               <div className="mt-4">
-                <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wider text-neutral-400">
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
                   Hints
                 </p>
-                <ol className="space-y-1 text-[14px] text-neutral-600">
+                <ul className="space-y-1 text-[14px] text-neutral-600">
                   {body.codeExercise.hints.map((h, i) => (
-                    <li key={i}>
-                      {i + 1}. {h}
+                    <li key={i} className="flex gap-2">
+                      <Lightbulb
+                        size={14}
+                        className="mt-0.5 shrink-0 text-amber-500"
+                      />
+                      {h}
                     </li>
                   ))}
-                </ol>
+                </ul>
               </div>
             )}
+
+            {/* Show/hide solution */}
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => setShowSolution((v) => !v)}
+                className="flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[13px] font-semibold transition-colors"
+                style={{
+                  background: showSolution ? "#E5E7EB" : "#3A0CA3",
+                  color: showSolution ? "#374151" : "#fff",
+                }}
+              >
+                <Eye size={13} />
+                {showSolution ? "Hide solution" : "Show solution"}
+              </button>
+
+              {showSolution && (
+                <div className="mt-3">
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                    Solution
+                  </p>
+                  <SyntaxHighlight
+                    code={body.codeExercise.solution}
+                    language="javascript"
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </Section>
       )}
 
-      {body.summary && (
-        <Section title="Summary">
-          <p className="text-[15px] leading-7 text-neutral-700">
-            {body.summary}
-          </p>
+      {/* ── Quiz ── */}
+      {(body.quiz?.questions?.length ?? 0) > 0 && (
+        <Section title="Check your understanding">
+          <div className="space-y-5">
+            {(body.quiz?.questions ?? []).map((q, qi) => {
+              const selected = selectedQuiz[q.id];
+              const answered = !!selected;
+              const isCorrect = selected === q.correctAnswer;
+              return (
+                <div
+                  key={q.id}
+                  className="rounded-xl border bg-white p-5"
+                  style={{ borderColor: "#EDE0FB" }}
+                >
+                  <p className="mb-4 text-[15px] font-semibold leading-relaxed text-neutral-800">
+                    <span
+                      className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-bold"
+                      style={{ background: "#F3E8FF", color: "#3A0CA3" }}
+                    >
+                      {qi + 1}
+                    </span>
+                    {q.text}
+                  </p>
+
+                  <div className="grid gap-2.5">
+                    {q.options.map((opt) => {
+                      const optSelected = selected === opt.id;
+                      const isAnswer = opt.id === q.correctAnswer;
+                      let borderColor = "#E5E7EB";
+                      let bgColor = "#FFFFFF";
+                      let textColor = "#374151";
+
+                      if (answered) {
+                        if (isAnswer) {
+                          borderColor = "#22C55E";
+                          bgColor = "#F0FDF4";
+                          textColor = "#166534";
+                        } else if (optSelected) {
+                          borderColor = "#EF4444";
+                          bgColor = "#FEF2F2";
+                          textColor = "#991B1B";
+                        }
+                      } else if (optSelected) {
+                        borderColor = "#3A0CA3";
+                        bgColor = "#F3E8FF";
+                      }
+
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() =>
+                            !answered &&
+                            setSelectedQuiz((prev) => ({
+                              ...prev,
+                              [q.id]: opt.id,
+                            }))
+                          }
+                          disabled={answered}
+                          className="flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left transition-all"
+                          style={{ borderColor, background: bgColor }}
+                        >
+                          <span
+                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold"
+                            style={{
+                              background:
+                                answered && isAnswer
+                                  ? "#22C55E"
+                                  : answered && optSelected
+                                    ? "#EF4444"
+                                    : "#F3E8FF",
+                              color:
+                                answered && (isAnswer || optSelected)
+                                  ? "#fff"
+                                  : "#3A0CA3",
+                            }}
+                          >
+                            {opt.id.toUpperCase()}
+                          </span>
+                          <span
+                            className="flex-1 text-[14px] font-medium"
+                            style={{ color: textColor }}
+                          >
+                            {opt.text}
+                          </span>
+                          {answered && isAnswer && (
+                            <CheckCircle2
+                              size={18}
+                              className="text-green-500"
+                            />
+                          )}
+                          {answered && optSelected && !isAnswer && (
+                            <XCircle size={18} className="text-red-500" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {answered && (
+                    <div
+                      className="mt-4 rounded-lg border px-4 py-3"
+                      style={{
+                        borderColor: isCorrect ? "#86EFAC" : "#FCA5A5",
+                        background: isCorrect ? "#F0FDF4" : "#FEF2F2",
+                      }}
+                    >
+                      <p
+                        className="mb-1 text-[13px] font-bold"
+                        style={{ color: isCorrect ? "#16A34A" : "#DC2626" }}
+                      >
+                        {isCorrect ? "✓ Correct!" : "✗ Incorrect"}
+                      </p>
+                      <p className="text-[13.5px] leading-relaxed text-neutral-600">
+                        {q.explanation}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </Section>
       )}
 
+      {/* ── Summary ── */}
+      {body.summary && (
+        <Section title="Summary">
+          <div
+            className="rounded-xl p-5"
+            style={{ background: "#F0FDF4", border: "1px solid #BBF7D0" }}
+          >
+            <div className="flex items-start gap-3">
+              <CheckCircle2
+                size={18}
+                className="mt-0.5 shrink-0 text-green-600"
+              />
+              <p className="text-[15px] leading-7 text-neutral-700">
+                {body.summary}
+              </p>
+            </div>
+          </div>
+        </Section>
+      )}
+
+      {/* ── Next steps ── */}
       {body.nextSteps && (
-        <p className="border-t border-neutral-200 pt-5 text-[14px] text-neutral-500">
-          {body.nextSteps}
-        </p>
+        <div
+          className="flex items-center gap-3 rounded-xl p-4"
+          style={{ background: "#FEF9C3", border: "1px solid #FDE68A" }}
+        >
+          <ArrowRight size={16} className="shrink-0 text-amber-600" />
+          <p className="text-[14px] font-medium leading-relaxed text-amber-900">
+            {body.nextSteps}
+          </p>
+        </div>
       )}
     </div>
   );
@@ -227,6 +535,222 @@ function CourseInfoBar({
       >
         {startLabel}
       </button>
+    </div>
+  );
+}
+
+// ── AI Instructor Drawer ──────────────────────────────────────────────────
+
+function AiInstructorDrawer({
+  contentId,
+  lessonTitle,
+  lessonDescription,
+}: {
+  contentId: string;
+  lessonTitle: string;
+  lessonDescription?: string;
+}) {
+  const [messages, setMessages] = useState<
+    { role: "user" | "ai"; text: string }[]
+  >([]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const { accessToken } = useSelector((s: any) => s.tokens);
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, sending]);
+
+  const sendMessage = async (text: string) => {
+    const q = text.trim();
+    if (!q || sending) return;
+    setMessages((m) => [...m, { role: "user", text: q }]);
+    setInput("");
+    setSending(true);
+
+    try {
+      const response = await fetch(`${API_URL}/api/ai/chat`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ contentId, message: q }),
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+      let reply = "";
+
+      setMessages((m) => [...m, { role: "ai", text: "" }]);
+
+      while (reader) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value);
+        for (const line of chunk.split("\n")) {
+          if (line.startsWith("data: ")) {
+            const data = line.slice(6);
+            if (data === "[DONE]") break;
+            try {
+              const parsed = JSON.parse(data);
+              if (parsed.token) {
+                reply += parsed.token;
+                setMessages((m) => {
+                  const updated = [...m];
+                  updated[updated.length - 1] = { role: "ai", text: reply };
+                  return updated;
+                });
+              }
+            } catch {}
+          }
+        }
+      }
+    } catch {
+      setMessages((m) => [
+        ...m,
+        { role: "ai", text: "Sorry, I couldn't respond right now." },
+      ]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const PROMPTS = [
+    `Explain "${lessonTitle}" in simple terms`,
+    `Give me a real-world example for "${lessonTitle}"`,
+    `What are common mistakes when learning "${lessonTitle}"?`,
+    `Quiz me on "${lessonTitle}"`,
+  ];
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Header */}
+      <div className="border-b border-neutral-200 p-4 py-3">
+        <div className="flex items-center gap-2.5">
+          <div>
+            <p className="text-sm font-medium text-neutral-900">AI Tutor</p>
+            <p className="text-sm text-neutral-400">
+              Ask anything about this lesson
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-4">
+        {messages.length === 0 ? (
+          <div>
+            <p className="mb-3 text-[12.5px] font-medium text-neutral-400 uppercase tracking-wide">
+              Quick prompts
+            </p>
+            <div className="flex flex-col gap-2">
+              {PROMPTS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => sendMessage(p)}
+                  className="rounded-xl border border-neutral-200 px-3.5 py-2.5 text-left text-[13px] leading-snug text-neutral-700 transition-colors hover:bg-neutral-50"
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {messages.map((m, i) => (
+              <div
+                key={i}
+                className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              >
+                {m.role === "ai" && (
+                  <span
+                    className="mr-2 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px]"
+                    style={{
+                      background: "linear-gradient(135deg, #3A0CA3, #7C3AED)",
+                      color: "#fff",
+                    }}
+                  >
+                    AI
+                  </span>
+                )}
+                <div
+                  className="max-w-[85%] whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-[13.5px] leading-relaxed"
+                  style={
+                    m.role === "user"
+                      ? { background: "#1E1B4B", color: "#E9D5FF" }
+                      : { background: "#F5EEFE", color: "#1F2937" }
+                  }
+                >
+                  {m.text || (
+                    <span className="flex gap-1">
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400 [animation-delay:150ms]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400 [animation-delay:300ms]" />
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+            {sending && messages[messages.length - 1]?.role !== "ai" && (
+              <div className="flex justify-start">
+                <span
+                  className="mr-2 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px]"
+                  style={{
+                    background: "linear-gradient(135deg, #3A0CA3, #7C3AED)",
+                    color: "#fff",
+                  }}
+                >
+                  AI
+                </span>
+                <div
+                  className="flex gap-1 rounded-xl px-3.5 py-3"
+                  style={{ background: "#F5EEFE" }}
+                >
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400 [animation-delay:150ms]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400 [animation-delay:300ms]" />
+                </div>
+              </div>
+            )}
+            <div ref={endRef} />
+          </div>
+        )}
+      </div>
+
+      {/* Input */}
+      <div className="border-t border-neutral-200 p-3">
+        <div className="flex items-end gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2">
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage(input);
+              }
+            }}
+            rows={1}
+            maxLength={500}
+            placeholder="Ask about this lesson…"
+            className="max-h-24 flex-1 resize-none bg-transparent text-[13.5px] text-neutral-900 outline-none placeholder:text-neutral-400"
+          />
+          <button
+            type="button"
+            onClick={() => sendMessage(input)}
+            disabled={!input.trim() || sending}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white transition-opacity disabled:opacity-30"
+            style={{ background: "#3A0CA3" }}
+          >
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -468,8 +992,16 @@ export default function AiCoursePage() {
         {sidebar}
       </aside>
 
-      <aside className="fixed bottom-0 right-0 top-12 z-20 hidden w-72 overflow-y-auto border-l border-neutral-200 bg-white p-5 xl:block">
-        {infoBar}
+      <aside className="fixed bottom-0 right-0 top-12 z-20 hidden w-100 overflow-y-auto border-l border-neutral-200 bg-white xl:flex xl:flex-col">
+        {active ? (
+          <AiInstructorDrawer
+            contentId={id}
+            lessonTitle={active.lesson.title}
+            lessonDescription={active.lesson.description}
+          />
+        ) : (
+          <div className="p-5">{infoBar}</div>
+        )}
       </aside>
 
       {mobileOpen && (

@@ -16,27 +16,27 @@ const TutorLayout = ({ children }: { children: React.ReactNode }) => {
     {
       icon: DashboardSquare02Icon,
       label: "Dashboard",
-      path: "/tutor/dashboard",
+      path: "/academy/tutor/dashboard",
     },
     {
       icon: DashboardSquare02Icon,
       label: "My Courses",
-      path: "/tutor/courses",
+      path: "/academy/tutor/courses",
     },
     {
       icon: DashboardSquare02Icon,
       label: "Review Queue",
-      path: "/tutor/review-queue",
+      path: "/academy/tutor/review-queue",
     },
     {
       icon: DashboardSquare02Icon,
       label: "Review History",
-      path: "/tutor/review-history",
+      path: "/academy/tutor/review-history",
     },
        {
       icon: MessageSecureIcon,
       label: "Messages",
-      path: "/tutor/messages",
+      path: "/academy/tutor/messages",
     },
   ];
 

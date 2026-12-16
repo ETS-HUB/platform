@@ -169,7 +169,7 @@ export default function RoadmapContentPage() {
     <div className="min-h-screen w-full">
       <button
         type="button"
-        onClick={() => router.push(`/core/admin/roadmaps/${slug}/edit`)}
+        onClick={() => router.push(`/academy/core/admin/roadmaps/${slug}/edit`)}
         className="flex items-center gap-1.5 text-[13px] font-medium mb-6"
         style={{ color: "#8A8A8A" }}
       >

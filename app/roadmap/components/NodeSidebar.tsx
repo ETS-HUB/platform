@@ -188,6 +188,14 @@ interface NodeSidebarProps {
   messages?: ChatMessage[];
   /** Optional: show the "thinking" indicator while your AI endpoint responds. */
   aiLoading?: boolean;
+  /**
+   * Optional override for fetching node content.
+   * When provided, this is called instead of the default roadmap node content query.
+   * Use this for AI-generated roadmaps where the endpoint differs.
+   */
+  fetchNodeContent?: (
+    nodeId: string,
+  ) => Promise<{ description?: string } | null>;
 }
 
 export default function NodeSidebar({
@@ -202,11 +210,17 @@ export default function NodeSidebar({
   onAskAI,
   messages,
   aiLoading = false,
+  fetchNodeContent,
 }: NodeSidebarProps) {
   const fallbackLabel = ((node.data as any)?.label as string) || node.id;
 
-  const [fetchNodeContent, { data: nodeContent, isFetching }] =
+  const [fetchPlatformNodeContent, { data: nodeContent, isFetching }] =
     useLazyGetNodeContentQuery();
+
+  const [aiNodeDescription, setAiNodeDescription] = useState<string | null>(
+    null,
+  );
+  const [aiNodeFetching, setAiNodeFetching] = useState(false);
 
   const [tab, setTab] = useState<Tab>("resources");
   const [question, setQuestion] = useState("");
@@ -215,8 +229,20 @@ export default function NodeSidebar({
   const chatRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (node?.id) fetchNodeContent({ slug, nodeId: node.id });
-  }, [node?.id, slug, fetchNodeContent]);
+    if (!node?.id) return;
+    if (fetchNodeContent) {
+      // AI roadmap: use the override fetcher
+      setAiNodeDescription(null);
+      setAiNodeFetching(true);
+      fetchNodeContent(node.id)
+        .then((res) => setAiNodeDescription(res?.description ?? null))
+        .catch(() => setAiNodeDescription(null))
+        .finally(() => setAiNodeFetching(false));
+    } else {
+      // Platform roadmap: use the RTK Query hook
+      fetchPlatformNodeContent({ slug, nodeId: node.id });
+    }
+  }, [node?.id, slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fresh question box + conversation for each topic
   useEffect(() => {
@@ -233,13 +259,20 @@ export default function NodeSidebar({
   }, [onClose]);
 
   // Title comes from the "# ..." in the description; fall back to node label
+  const effectiveDescription = fetchNodeContent
+    ? (aiNodeDescription ?? undefined)
+    : nodeContent?.description;
+  const effectiveIsFetching = fetchNodeContent ? aiNodeFetching : isFetching;
+
   const { title: hashTitle, body: descriptionHtml } = useMemo(
-    () => splitTitle(nodeContent?.description),
-    [nodeContent?.description],
+    () => splitTitle(effectiveDescription),
+    [effectiveDescription],
   );
   const title = hashTitle || fallbackLabel;
 
   const groups = useMemo(() => {
+    // AI roadmaps have no resource groups — description only
+    if (fetchNodeContent) return [];
     const list = (nodeContent?.resources ?? []) as any[];
     return KIND_ORDER.map((kind) => ({
       kind,
@@ -357,7 +390,7 @@ export default function NodeSidebar({
 
         {/* Title (from the "# ..." in the description) */}
         <div className="mt-4 min-w-0">
-          {isFetching ? (
+          {effectiveIsFetching ? (
             <div className="h-9 w-2/3 animate-pulse rounded bg-gray-200" />
           ) : (
             <h2
@@ -425,7 +458,7 @@ export default function NodeSidebar({
       {tab === "resources" ? (
         /* ───────────── Resources view ───────────── */
         <div className="flex-1 overflow-y-auto px-6 py-5">
-          {isFetching ? (
+          {effectiveIsFetching ? (
             <div className="animate-pulse space-y-3">
               <div className="h-3 w-full rounded bg-gray-200" />
               <div className="h-3 w-11/12 rounded bg-gray-200" />
@@ -433,7 +466,7 @@ export default function NodeSidebar({
               <div className="mt-6 h-16 w-full rounded-xl bg-gray-200" />
               <div className="h-16 w-full rounded-xl bg-gray-200" />
             </div>
-          ) : nodeContent ? (
+          ) : descriptionHtml || groups.length > 0 ? (
             <div className="flex flex-col gap-8">
               {descriptionHtml && (
                 <div

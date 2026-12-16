@@ -25,8 +25,9 @@ import { clearAuthTokenCookies } from "@/lib/authCookies";
 
 const LINKS = [
   { label: "Study Buddy", href: "/ai" },
+  { label: "Roadmaps", href: "/roadmaps" },
+  { label: "Projects", href: "/projects" },
   { label: "Courses", href: "/courses" },
-  { label: "Videos", href: "/videos" },
   { label: "Blog", href: "/blog" },
 ];
 

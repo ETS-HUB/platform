@@ -23,7 +23,10 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { useGetContentQuery } from "@/apis/ai/aiService";
+import {
+  useGetContentQuery,
+  useLazyGetAiNodeContentQuery,
+} from "@/apis/ai/aiService";
 import type { RootState } from "@/store";
 import RoadmapNode, {
   edgeTypes,
@@ -269,6 +272,7 @@ export default function AiRoadmapPage() {
   const isAuthenticated = !!accessToken;
 
   const { data: content, isLoading } = useGetContentQuery(id, { skip: !id });
+  const [fetchAiNodeContent] = useLazyGetAiNodeContentQuery();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const rfRef = useRef<ReactFlowInstance | null>(null);
@@ -482,6 +486,12 @@ export default function AiRoadmapPage() {
             }
             onUnset={() => {}}
             onAuthRequired={() => {}}
+            fetchNodeContent={(nodeId) =>
+              fetchAiNodeContent({ contentId: id, nodeId })
+                .unwrap()
+                .then((r) => ({ description: r.description }))
+                .catch(() => null)
+            }
           />
         )}
       </div>

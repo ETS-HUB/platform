@@ -27,6 +27,18 @@ export interface GenerateContentResponse {
   updatedAt: string;
 }
 
+export interface AiLessonQuizQuestion {
+  id: string;
+  text: string;
+  options: { id: "a" | "b" | "c" | "d"; text: string }[];
+  correctAnswer: "a" | "b" | "c" | "d";
+  explanation: string;
+}
+
+export interface AiLessonQuiz {
+  questions: AiLessonQuizQuestion[];
+}
+
 export interface AiLessonBody {
   objectives: string[];
   explanation: string;
@@ -38,6 +50,7 @@ export interface AiLessonBody {
     solution: string;
     hints: string[];
   };
+  quiz?: AiLessonQuiz;
   summary: string;
   nextSteps: string;
 }
@@ -101,6 +114,12 @@ export interface QuizQuestion {
 
 export interface AiQuizContent {
   questions: QuizQuestion[];
+}
+
+export interface AiNodeContentResponse {
+  nodeId: string;
+  description: string;
+  cached: boolean;
 }
 
 export interface FetchLessonRequest {

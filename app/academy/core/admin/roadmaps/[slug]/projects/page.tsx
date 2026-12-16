@@ -13,6 +13,7 @@ import {
   usePublishProjectMutation,
   useArchiveProjectMutation,
   useDeleteProjectMutation,
+  useGetProjectQuery,
 } from "@/apis/roadmap/projectService";
 import { useGetRoadmapQuery } from "@/apis/roadmap/roadmapService";
 import type {
@@ -139,27 +140,78 @@ function ProjectFormModal({
 
         <Form.Item
           name="requirements"
-          label="Requirements (Markdown)"
+          label={
+            <span>
+              Requirements{" "}
+              <span className="text-xs font-normal text-gray-400">
+                — the <em>what</em> (conditions that must be met, e.g. "Must
+                include unit tests", "README required")
+              </span>
+            </span>
+          }
           rules={[{ required: true }]}
         >
           <Input.TextArea
             rows={4}
-            placeholder="## Requirements&#10;- Feature 1"
+            placeholder={
+              "## Requirements\n- Must include unit tests\n- Must deploy to a live URL\n- README required"
+            }
           />
         </Form.Item>
 
         <Form.Item
           name="submissionSteps"
-          label="Submission Steps (one per line)"
+          label={
+            <span>
+              Submission Steps{" "}
+              <span className="text-xs font-normal text-gray-400">
+                — the <em>how</em> (ordered checklist, one step per line)
+              </span>
+            </span>
+          }
           rules={[{ required: true }]}
         >
           <Input.TextArea
             rows={4}
-            placeholder="Fork the starter repo&#10;Implement all endpoints&#10;Submit your GitHub repo"
+            placeholder={
+              "Fork the starter repo\nImplement all endpoints\nWrite tests\nDeploy to a public URL\nSubmit your GitHub repo + live URL"
+            }
           />
         </Form.Item>
       </Form>
     </Modal>
+  );
+}
+
+// Fetches full project data before rendering the edit modal
+function EditProjectModal({
+  projectId,
+  onClose,
+  onSubmit,
+  saving,
+}: {
+  projectId: string;
+  onClose: () => void;
+  onSubmit: (values: ProjectFormValues) => Promise<void>;
+  saving: boolean;
+}) {
+  const { data: project, isLoading } = useGetProjectQuery(projectId);
+  if (isLoading || !project) return null;
+  return (
+    <ProjectFormModal
+      open
+      onClose={onClose}
+      initial={{
+        title: project.title,
+        description: project.description,
+        requirements: project.requirements,
+        submissionSteps: project.submissionSteps.join("\n"),
+        projectType: project.projectType,
+        difficulty: project.difficulty,
+      }}
+      onSubmit={onSubmit}
+      saving={saving}
+    />
   );
 }
 
@@ -363,7 +415,7 @@ export default function AdminRoadmapProjectsPage() {
     <div className="min-h-screen w-full">
       <button
         type="button"
-        onClick={() => router.push(`/core/admin/roadmaps/${slug}/edit`)}
+        onClick={() => router.push(`/academy/core/admin/roadmaps/${slug}/edit`)}
         className="flex items-center gap-1.5 text-[13px] font-medium mb-6"
         style={{ color: "#8A8A8A" }}
       >
@@ -404,17 +456,9 @@ export default function AdminRoadmapProjectsPage() {
       />
 
       {editProject && (
-        <ProjectFormModal
-          open
+        <EditProjectModal
+          projectId={editProject.id}
           onClose={() => setEditProject(null)}
-          initial={{
-            title: editProject.title,
-            description: "",
-            requirements: "",
-            submissionSteps: "",
-            projectType: editProject.projectType,
-            difficulty: editProject.difficulty,
-          }}
           onSubmit={handleUpdate}
           saving={updating}
         />

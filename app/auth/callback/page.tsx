@@ -11,11 +11,11 @@ import { setAuthTokenCookie } from "@/lib/authCookies";
 import type { AppDispatch } from "@/store";
 
 const roleRedirectMap: Record<string, string> = {
-  TUTOR: "/tutor/dashboard",
-  PARENT: "/parent/dashboard",
-  STUDENT: "/student/dashboard",
-  ADMIN: "/core/admin/overview",
-  SUPER_ADMIN: "/core/admin/overview",
+  TUTOR: "/academy/tutor/dashboard",
+  PARENT: "/academy/parent/dashboard",
+  STUDENT: "/academy/student/dashboard",
+  ADMIN: "/academy/core/admin/overview",
+  SUPER_ADMIN: "/academy/core/admin/overview",
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";

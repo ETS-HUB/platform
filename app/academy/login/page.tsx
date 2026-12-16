@@ -23,11 +23,11 @@ interface LoginFormValues {
 }
 
 const redirectMap: Record<string, string> = {
-  TUTOR: "/tutor/dashboard",
-  PARENT: "/parent/dashboard",
-  STUDENT: "/student/dashboard",
-  ADMIN: "/core/admin/overview",
-  SUPER_ADMIN: "/core/admin/overview",
+  TUTOR: "/academy/tutor/dashboard",
+  PARENT: "/academy/parent/dashboard",
+  STUDENT: "/academy/student/dashboard",
+  ADMIN: "/academy/core/admin/overview",
+  SUPER_ADMIN: "/academy/core/admin/overview",
 };
 
 function getRedirectUrlFromRole(role?: string): string | null {
