@@ -6,6 +6,8 @@ import { Bot, Send, ArrowLeft } from "lucide-react";
 import { CHAT_PROMPTS } from "@/constants";
 import type { ChatMessage } from "@/apis/roadmap/tutor/types";
 import type { MyLearningItem } from "@/apis/ai/types";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 interface ChatViewProps {
   isAuthenticated: boolean;
@@ -273,13 +275,72 @@ export default function ChatView({
                 className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-[14px] leading-relaxed ${
                     m.role === "user"
-                      ? "bg-neutral-900 text-white"
+                      ? "whitespace-pre-wrap bg-neutral-900 text-white"
                       : "bg-neutral-100 text-neutral-800"
                   }`}
                 >
-                  {m.content}
+                  {m.role === "user" ? (
+                    m.content
+                  ) : (
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        p: ({ children }) => (
+                          <p className="mb-2 last:mb-0 text-[14px] leading-relaxed text-neutral-800">
+                            {children}
+                          </p>
+                        ),
+                        strong: ({ children }) => (
+                          <strong className="font-semibold text-neutral-900">
+                            {children}
+                          </strong>
+                        ),
+                        ul: ({ children }) => (
+                          <ul className="mb-2 space-y-1 pl-4">{children}</ul>
+                        ),
+                        ol: ({ children }) => (
+                          <ol className="mb-2 list-decimal space-y-1 pl-5 text-[14px] text-neutral-800">
+                            {children}
+                          </ol>
+                        ),
+                        li: ({ children }) => (
+                          <li className="flex items-start gap-1.5 text-[14px] text-neutral-800">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-500" />
+                            <span>{children}</span>
+                          </li>
+                        ),
+                        h2: ({ children }) => (
+                          <h2 className="mb-1.5 mt-3 text-[14px] font-bold text-neutral-900 first:mt-0">
+                            {children}
+                          </h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3 className="mb-1 mt-2.5 text-[13.5px] font-semibold text-neutral-900 first:mt-0">
+                            {children}
+                          </h3>
+                        ),
+                        code: ({ children }) => (
+                          <code className="rounded bg-neutral-200 px-1 py-0.5 text-[12px] text-neutral-700">
+                            {children}
+                          </code>
+                        ),
+                        pre: ({ children }) => (
+                          <pre className="my-2 overflow-x-auto rounded-lg bg-neutral-800 p-3 text-[12px] text-neutral-100">
+                            {children}
+                          </pre>
+                        ),
+                        blockquote: ({ children }) => (
+                          <blockquote className="my-2 border-l-2 border-neutral-400 pl-3 italic text-neutral-600">
+                            {children}
+                          </blockquote>
+                        ),
+                      }}
+                    >
+                      {m.content}
+                    </ReactMarkdown>
+                  )}
                 </div>
               </div>
             ))}

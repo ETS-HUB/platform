@@ -680,14 +680,109 @@ function AiInstructorDrawer({
                   </span>
                 )}
                 <div
-                  className="max-w-[85%] whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-[13.5px] leading-relaxed"
+                  className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-[13.5px] leading-relaxed ${m.role === "user" ? "whitespace-pre-wrap" : ""}`}
                   style={
                     m.role === "user"
                       ? { background: "#1E1B4B", color: "#E9D5FF" }
                       : { background: "#F5EEFE", color: "#1F2937" }
                   }
                 >
-                  {m.text || (
+                  {m.role === "user" ? (
+                    m.text || (
+                      <span className="flex gap-1">
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400" />
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400 [animation-delay:150ms]" />
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400 [animation-delay:300ms]" />
+                      </span>
+                    )
+                  ) : m.text ? (
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        p: ({ children }) => (
+                          <p
+                            className="mb-2 last:mb-0 text-[13.5px] leading-relaxed"
+                            style={{ color: "#1F2937" }}
+                          >
+                            {children}
+                          </p>
+                        ),
+                        strong: ({ children }) => (
+                          <strong
+                            className="font-semibold"
+                            style={{ color: "#0e1430" }}
+                          >
+                            {children}
+                          </strong>
+                        ),
+                        ul: ({ children }) => (
+                          <ul className="mb-2 space-y-1 pl-4">{children}</ul>
+                        ),
+                        ol: ({ children }) => (
+                          <ol
+                            className="mb-2 list-decimal space-y-1 pl-5 text-[13.5px]"
+                            style={{ color: "#1F2937" }}
+                          >
+                            {children}
+                          </ol>
+                        ),
+                        li: ({ children }) => (
+                          <li
+                            className="flex items-start gap-1.5 text-[13.5px]"
+                            style={{ color: "#1F2937" }}
+                          >
+                            <span
+                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{ background: "#3A0CA3" }}
+                            />
+                            <span>{children}</span>
+                          </li>
+                        ),
+                        h2: ({ children }) => (
+                          <h2
+                            className="mb-1.5 mt-3 text-[14px] font-bold first:mt-0"
+                            style={{ color: "#0e1430" }}
+                          >
+                            {children}
+                          </h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3
+                            className="mb-1 mt-2.5 text-[13.5px] font-semibold first:mt-0"
+                            style={{ color: "#0e1430" }}
+                          >
+                            {children}
+                          </h3>
+                        ),
+                        code: ({ children }) => (
+                          <code
+                            className="rounded bg-purple-100 px-1 py-0.5 text-[12px]"
+                            style={{ color: "#3A0CA3" }}
+                          >
+                            {children}
+                          </code>
+                        ),
+                        pre: ({ children }) => (
+                          <pre
+                            className="my-2 overflow-x-auto rounded-lg p-3 text-[12px]"
+                            style={{ background: "#1E1B4B", color: "#E9D5FF" }}
+                          >
+                            {children}
+                          </pre>
+                        ),
+                        blockquote: ({ children }) => (
+                          <blockquote
+                            className="my-2 border-l-2 pl-3 italic"
+                            style={{ borderColor: "#3A0CA3", color: "#6B7280" }}
+                          >
+                            {children}
+                          </blockquote>
+                        ),
+                      }}
+                    >
+                      {m.text}
+                    </ReactMarkdown>
+                  ) : (
                     <span className="flex gap-1">
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400" />
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-purple-400 [animation-delay:150ms]" />
@@ -738,7 +833,7 @@ function AiInstructorDrawer({
             rows={1}
             maxLength={500}
             placeholder="Ask about this lesson…"
-            className="max-h-24 flex-1 resize-none bg-transparent text-[13.5px] text-neutral-900 outline-none placeholder:text-neutral-400"
+            className="max-h-24 flex-1 resize-none bg-transparent text-sm text-neutral-900 outline-none placeholder:text-neutral-400"
           />
           <button
             type="button"
@@ -889,7 +984,7 @@ export default function AiCoursePage() {
             : "text-neutral-700"
         }`}
       >
-        <List size={16} className="text-neutral-400" />
+        <List size={16} className="text-neutral-600" />
         Overview
       </button>
 
@@ -932,20 +1027,20 @@ export default function AiCoursePage() {
                         type="button"
                         onClick={() => openLesson(lesson, mod)}
                         disabled={loading}
-                        className={`flex w-full items-start gap-3 py-2 pl-[52px] pr-4 text-left text-[13px] leading-snug transition-colors hover:bg-neutral-50 disabled:opacity-60 ${
+                        className={`flex w-full items-start gap-3 py-2 pl-[52px] pr-4 text-left text-sm leading-snug transition-colors hover:bg-neutral-50 disabled:opacity-60 ${
                           isActive
-                            ? "bg-neutral-100 font-medium text-neutral-900"
-                            : "text-neutral-600"
+                            ? "bg-neutral-100 font-semibold text-neutral-900"
+                            : "text-neutral-800"
                         }`}
                       >
-                        <span className="w-6 shrink-0 text-neutral-400">
+                        <span className="w-6 shrink-0 text-neutral-600">
                           {mi + 1}.{li + 1}
                         </span>
                         <span className="flex-1">{lesson.title}</span>
                         {loading ? (
                           <Loader2
                             size={12}
-                            className="mt-0.5 shrink-0 animate-spin text-neutral-400"
+                            className="mt-0.5 shrink-0 animate-spin text-neutral-600"
                           />
                         ) : (
                           isDone && (
@@ -988,11 +1083,11 @@ export default function AiCoursePage() {
         </button>
       </header>
 
-      <aside className="fixed bottom-0 left-0 top-12 z-20 hidden w-72 border-r border-neutral-200 bg-white lg:block">
+      <aside className="fixed bottom-0 left-0 top-12 z-20 hidden w-80 border-r border-neutral-200 bg-white lg:block">
         {sidebar}
       </aside>
 
-      <aside className="fixed bottom-0 right-0 top-12 z-20 hidden w-100 overflow-y-auto border-l border-neutral-200 bg-white xl:flex xl:flex-col">
+      <aside className="fixed bottom-0 right-0 top-12 z-20 hidden w-120 overflow-y-auto border-l border-neutral-200 bg-white xl:flex xl:flex-col">
         {active ? (
           <AiInstructorDrawer
             contentId={id}
@@ -1016,7 +1111,7 @@ export default function AiCoursePage() {
         </>
       )}
 
-      <main className="pt-12 lg:pl-72 xl:pr-72">
+      <main className="pt-12 lg:pl-72 xl:pr-100">
         <div className="mx-auto max-w-5xl px-6 py-12">
           {selection.type === "overview" || !active ? (
             <Overview

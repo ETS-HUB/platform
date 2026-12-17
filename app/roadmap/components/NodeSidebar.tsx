@@ -31,6 +31,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import ReactMarkdown, { type Components } from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useLazyGetNodeContentQuery } from "@/apis/roadmap/roadmapService";
 import type { NodeStatus } from "@/apis/roadmap/types";
 
@@ -39,6 +41,81 @@ const INK = "#0e1430";
 const LINE = "#EDE0FB";
 const LINE_STRONG = "#CDB8F2"; // darker border so cards are easy to see
 const BODY = "#111827"; // darker body text
+
+// ── Markdown components for AI-generated descriptions ─────────────────────
+const mdComponents: Components = {
+  p: ({ children }) => (
+    <p
+      className="mb-3 text-[15.5px] font-medium leading-7"
+      style={{ color: BODY }}
+    >
+      {children}
+    </p>
+  ),
+  h1: ({ children }) => (
+    <h1 className="mb-2 mt-5 text-[18px] font-extrabold" style={{ color: INK }}>
+      {children}
+    </h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="mb-2 mt-4 text-[16px] font-bold" style={{ color: INK }}>
+      {children}
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mb-1.5 mt-3 text-[15px] font-bold" style={{ color: INK }}>
+      {children}
+    </h3>
+  ),
+  ul: ({ children }) => <ul className="mb-3 space-y-1.5 pl-4">{children}</ul>,
+  ol: ({ children }) => (
+    <ol
+      className="mb-3 list-decimal space-y-1.5 pl-5 text-[15px] leading-7"
+      style={{ color: BODY }}
+    >
+      {children}
+    </ol>
+  ),
+  li: ({ children }) => (
+    <li
+      className="flex items-start gap-2 text-[15px] leading-7"
+      style={{ color: BODY }}
+    >
+      <span
+        className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full"
+        style={{ background: BRAND }}
+      />
+      <span>{children}</span>
+    </li>
+  ),
+  strong: ({ children }) => (
+    <strong className="font-semibold" style={{ color: INK }}>
+      {children}
+    </strong>
+  ),
+  em: ({ children }) => (
+    <em className="italic" style={{ color: BODY }}>
+      {children}
+    </em>
+  ),
+  code: ({ children }) => (
+    <code
+      className="rounded bg-purple-50 px-1.5 py-0.5 text-[13px]"
+      style={{ color: BRAND }}
+    >
+      {children}
+    </code>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote
+      className="my-3 border-l-4 pl-4 italic"
+      style={{ borderColor: BRAND, color: "#6B7280" }}
+    >
+      {children}
+    </blockquote>
+  ),
+  hr: () => <hr className="my-4" style={{ borderColor: "#EDE0FB" }} />,
+};
 
 // ── Progress options ─────────────────────────────────────────────────────
 const STATUS_OPTIONS: {
@@ -324,7 +401,7 @@ export default function NodeSidebar({
     ai?: boolean;
   }[] = [
     { id: "resources", label: "Resources", Icon: Library },
-    { id: "tutor", label: "Smart Tutor", Icon: Sparkles, ai: true },
+    { id: "tutor", label: "Smart Tutor", Icon: Sparkles, ai: !true },
   ];
 
   return (
@@ -402,47 +479,47 @@ export default function NodeSidebar({
           )}
         </div>
 
-        {isAuthenticated ? (
-          <>
-            <div
-              role="group"
-              aria-label="Progress"
-              className="mt-4 grid grid-cols-3 gap-1 rounded-xl p-1"
-              style={{ background: "#E9E1F8" }}
-            >
-              {STATUS_OPTIONS.map((o) => {
-                const active = currentStatus === o.value;
-                const Icon = o.Icon;
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => (active ? onUnset() : onSetStatus(o.value))}
-                    className="flex items-center justify-center gap-1.5 rounded-lg py-2 text-[13px] font-semibold transition-all"
-                    style={
-                      active
-                        ? {
-                            background: o.bg,
-                            color: o.color,
-                            boxShadow: `inset 0 0 0 1.5px ${o.border}`,
-                          }
-                        : { color: "#374151" }
-                    }
-                  >
-                    <Icon size={15} />
-                    {o.label}
-                  </button>
-                );
-              })}
-            </div>
-            {currentStatus && (
-              <p className="mt-2 text-[12px] text-gray-800">
-                Tap the active status again to clear it.
-              </p>
-            )}
-          </>
-        ) : (
+        {/* {!isAuthenticated ? ( */}
+        <>
+          <div
+            role="group"
+            aria-label="Progress"
+            className="mt-4 grid grid-cols-3 gap-1 rounded-xl p-1"
+            style={{ background: "#E9E1F8" }}
+          >
+            {STATUS_OPTIONS.map((o) => {
+              const active = currentStatus === o.value;
+              const Icon = o.Icon;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => (active ? onUnset() : onSetStatus(o.value))}
+                  className="flex items-center justify-center gap-1.5 rounded-lg py-2 text-[13px] font-semibold transition-all"
+                  style={
+                    active
+                      ? {
+                          background: o.bg,
+                          color: o.color,
+                          boxShadow: `inset 0 0 0 1.5px ${o.border}`,
+                        }
+                      : { color: "#374151" }
+                  }
+                >
+                  <Icon size={15} />
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
+          {currentStatus && (
+            <p className="mt-2 text-[12px] text-gray-800">
+              Tap the active status again to clear it.
+            </p>
+          )}
+        </>
+        {/* ) : (
           <button
             type="button"
             onClick={() => onAuthRequired?.("track your progress")}
@@ -452,11 +529,10 @@ export default function NodeSidebar({
             <LogIn size={14} />
             Sign in to track your progress
           </button>
-        )}
+        )} */}
       </header>
 
       {tab === "resources" ? (
-        /* ───────────── Resources view ───────────── */
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {effectiveIsFetching ? (
             <div className="animate-pulse space-y-3">
@@ -468,24 +544,35 @@ export default function NodeSidebar({
             </div>
           ) : descriptionHtml || groups.length > 0 ? (
             <div className="flex flex-col gap-8">
-              {descriptionHtml && (
-                <div
-                  className="prose max-w-none font-medium text-[15.5px] leading-7"
-                  style={
-                    {
-                      color: BODY,
-                      "--tw-prose-body": BODY,
-                      "--tw-prose-headings": INK,
-                      "--tw-prose-bold": INK,
-                      "--tw-prose-links": BRAND,
-                      "--tw-prose-bullets": "#4B5563",
-                      "--tw-prose-counters": "#4B5563",
-                    } as CSSProperties
-                  }
-                  // Sanitize this HTML (e.g. with DOMPurify) if it can be user-authored.
-                  dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-                />
-              )}
+              {descriptionHtml &&
+                (fetchNodeContent ? (
+                  /* AI-generated: render as markdown */
+                  <div className="flex flex-col gap-1">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={mdComponents}
+                    >
+                      {descriptionHtml}
+                    </ReactMarkdown>
+                  </div>
+                ) : (
+                  /* Platform roadmap: pre-formatted HTML from API */
+                  <div
+                    className="prose max-w-none font-medium text-[15.5px] leading-7"
+                    style={
+                      {
+                        color: BODY,
+                        "--tw-prose-body": BODY,
+                        "--tw-prose-headings": INK,
+                        "--tw-prose-bold": INK,
+                        "--tw-prose-links": BRAND,
+                        "--tw-prose-bullets": "#4B5563",
+                        "--tw-prose-counters": "#4B5563",
+                      } as CSSProperties
+                    }
+                    dangerouslySetInnerHTML={{ __html: descriptionHtml }}
+                  />
+                ))}
 
               {groups.length > 0 && (
                 <section className="flex flex-col gap-6">
